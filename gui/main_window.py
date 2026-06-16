@@ -145,6 +145,38 @@ try:
 except ImportError:
     TEST_SUITE_AVAILABLE = False
 
+# ===== 新增模块 =====
+
+try:
+    from core.backend_screen_reader import get_backend_screen_reader, BackendScreenReader
+    BACKEND_SCREEN_AVAILABLE = True
+except ImportError:
+    BACKEND_SCREEN_AVAILABLE = False
+
+try:
+    from core.com_plugin_loader import get_com_plugin_manager, DaMoPlugin
+    COM_PLUGIN_AVAILABLE = True
+except ImportError:
+    COM_PLUGIN_AVAILABLE = False
+
+try:
+    from core.config_manager import get_config_manager, ConfigManager
+    CONFIG_MANAGER_AVAILABLE = True
+except ImportError:
+    CONFIG_MANAGER_AVAILABLE = False
+
+try:
+    from core.event_bus import get_event_bus, EventNames
+    EVENT_BUS_AVAILABLE = True
+except ImportError:
+    EVENT_BUS_AVAILABLE = False
+
+try:
+    from core.debugger import get_debugger, Debugger
+    DEBUGGER_AVAILABLE = True
+except ImportError:
+    DEBUGGER_AVAILABLE = False
+
 
 class ScriptTable(QTableWidget):
     """脚本步骤表格 - 增强版，支持插入/删除/上移/下移"""

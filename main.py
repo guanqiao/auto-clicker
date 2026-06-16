@@ -6,20 +6,25 @@ import sys
 import os
 import site
 import traceback
-import logging
 
-# 配置日志
-log_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
-os.makedirs(log_dir, exist_ok=True)
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s [%(levelname)s] %(message)s',
-    handlers=[
-        logging.FileHandler(os.path.join(log_dir, "app.log"), encoding='utf-8'),
-        logging.StreamHandler()
-    ]
-)
-logger = logging.getLogger(__name__)
+# 初始化日志系统（使用新的结构化日志模块）
+try:
+    from core.logger import init_logging, get_main_logger
+    init_logging({"level": "INFO"})
+    logger = get_main_logger()
+except ImportError:
+    import logging
+    log_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+    os.makedirs(log_dir, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s [%(levelname)s] %(message)s',
+        handlers=[
+            logging.FileHandler(os.path.join(log_dir, "app.log"), encoding='utf-8'),
+            logging.StreamHandler()
+        ]
+    )
+    logger = logging.getLogger(__name__)
 
 # 全局异常捕获
 def global_excepthook(exc_type, exc_value, exc_traceback):
