@@ -1,0 +1,11 @@
+﻿Using pip 25.0.1 from D:\dev_tools\python\Lib\site-packages\pip (python 3.12)
+Collecting PyQt6
+  Obtaining dependency information for PyQt6 from https://files.pythonhosted.org/packages/6f/85/dd9f03d78d87460e109e0121cd6201c5802bdd655656bf2780e964870fea/pyqt6-6.11.0-cp310-abi3-win_amd64.whl.metadata
+  Using cached pyqt6-6.11.0-cp310-abi3-win_amd64.whl.metadata (2.2 kB)
+Collecting PyQt6-sip<14,>=13.8 (from PyQt6)
+  Obtaining dependency information for PyQt6-sip<14,>=13.8 from https://files.pythonhosted.org/packages/ec/9b/7d4b10f9cba1b6f581dfb4860b9d11898da55a5ed3b8a6e7a1bf9f7084d0/pyqt6_sip-13.11.1-cp312-cp312-win_amd64.whl.metadata
+  Using cached pyqt6_sip-13.11.1-cp312-cp312-win_amd64.whl.metadata (516 bytes)
+Collecting PyQt6-Qt6<6.12.0,>=6.11.0 (from PyQt6)
+  Obtaining dependency information for PyQt6-Qt6<6.12.0,>=6.11.0 from https://files.pythonhosted.org/packages/fa/f1/70e83c23bf897c7f5025aa100482f482038ef70232dc27b407659d941fbf/pyqt6_qt6-6.11.1-py3-none-win_amd64.whl.metadata
+  Using cached pyqt6_qt6-6.11.1-py3-none-win_amd64.whl.metadata (552 bytes)
+Downloading pyqt6-6.11.0-cp310-abi3-win_amd64.whl (6.8 MB)

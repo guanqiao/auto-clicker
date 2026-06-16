@@ -1,0 +1,26 @@
+2026-06-16 22:57:26,154 [INFO] AutoClicker 启动
+2026-06-16 22:57:26,900 [INFO] 主窗口创建成功
+2026-06-16 22:57:44,120 [INFO] 程序被用户中断
+2026-06-16 22:57:44,354 [INFO] 程序被用户中断
+2026-06-16 22:57:46,650 [INFO] 程序被用户中断
+2026-06-16 22:57:48,977 [INFO] 程序被用户中断
+2026-06-16 22:57:51,291 [INFO] 程序被用户中断
+2026-06-16 22:57:55,690 [INFO] 程序被用户中断
+2026-06-16 22:57:57,991 [INFO] 程序被用户中断
+2026-06-16 22:58:00,346 [INFO] 程序被用户中断
+2026-06-16 23:00:00,292 [ERROR] 程序异常退出:
+Traceback (most recent call last):
+  File "D:\AI_Projects\trae_projects\auto-clicker-v3.0\auto-clicker\gui\code_editor.py", line 557, in _on_cursor_position_changed
+    self._highlight_current_line()
+  File "D:\AI_Projects\trae_projects\auto-clicker-v3.0\auto-clicker\gui\code_editor.py", line 563, in _highlight_current_line
+    selection = QTextEdit.ExtraSelection()
+                ^^^^^^^^^
+NameError: name 'QTextEdit' is not defined
+
+2026-06-16 23:00:32,993 [INFO] 程序被用户中断
+2026-06-16 23:00:33,223 [INFO] 程序被用户中断
+2026-06-16 23:00:35,510 [INFO] 程序被用户中断
+2026-06-16 23:00:37,815 [INFO] 程序被用户中断
+2026-06-16 23:00:40,105 [INFO] 程序被用户中断
+2026-06-16 23:00:44,482 [INFO] 程序被用户中断
+2026-06-16 23:00:46,792 [INFO] 程序被用户中断

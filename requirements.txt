@@ -1,0 +1,7 @@
+PyQt6>=6.4.0
+pynput>=1.7.6
+pyautogui>=0.9.53
+Pillow>=9.0.0
+pywin32>=305
+keyboard>=0.13.5
+mouse>=0.7.1
