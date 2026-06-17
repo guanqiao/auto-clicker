@@ -26,35 +26,40 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QTimer, QObject, pyqtSignal
 from PyQt6.QtGui import QAction, QKeySequence, QFont, QClipboard
 
-# 使用模块加载器导入核心模块
+# 使用服务注册表和模块加载器
 from core import (
     load_module,
     is_module_available,
-    get_hotkey_manager,
-    get_logger,
+    get_registry,
+    get_service,
+    is_service_available,
+    register_all_core_services,
 )
 
-# 加载必需的核心模块
-automation_module = load_module('automation', package='core', required=True)
+# 注册所有核心服务
+register_all_core_services()
+
+# 加载必需的核心模块（使用新路径 core.services）
+automation_module = load_module('automation', package='core.services', required=True)
 ScriptManager = automation_module.ScriptManager
 Action = automation_module.Action
 ActionType = automation_module.ActionType
 
-# 加载可选模块并检查可用性
-INTERPRETER_AVAILABLE = is_module_available('script_interpreter', package='core')
-SCHEDULER_AVAILABLE = is_module_available('scheduler', package='core')
-WINDOW_MGR_AVAILABLE = is_module_available('window_manager', package='core')
-BACKEND_INPUT_AVAILABLE = is_module_available('backend_input', package='core')
-THREAD_MANAGER_AVAILABLE = is_module_available('thread_manager', package='core')
-PACKAGER_AVAILABLE = is_module_available('packager', package='core')
-OCR_ENGINE_AVAILABLE = is_module_available('ocr_engine', package='core')
-PLUGIN_SYSTEM_AVAILABLE = is_module_available('plugin_system', package='core')
-AI_DETECTOR_AVAILABLE = is_module_available('ai_detector', package='core')
-SMART_RECORDER_AVAILABLE = is_module_available('smart_recorder', package='core')
-VERSION_CTRL_AVAILABLE = is_module_available('version_control', package='core')
-CLOUD_SYNC_AVAILABLE = is_module_available('cloud_sync', package='core')
-PERFORMANCE_AVAILABLE = is_module_available('performance', package='core')
-TEST_SUITE_AVAILABLE = is_module_available('test_suite', package='core')
+# 加载可选模块并检查可用性（使用服务注册表）
+INTERPRETER_AVAILABLE = is_service_available('script_interpreter')
+SCHEDULER_AVAILABLE = is_service_available('task_scheduler')
+WINDOW_MGR_AVAILABLE = is_service_available('window_manager')
+BACKEND_INPUT_AVAILABLE = is_service_available('backend_input')
+THREAD_MANAGER_AVAILABLE = is_service_available('thread_manager')
+PACKAGER_AVAILABLE = is_service_available('packager')
+OCR_ENGINE_AVAILABLE = is_service_available('ocr_engine')
+PLUGIN_SYSTEM_AVAILABLE = is_service_available('plugin_manager')
+AI_DETECTOR_AVAILABLE = is_service_available('ai_detector')
+SMART_RECORDER_AVAILABLE = is_service_available('smart_recorder')
+VERSION_CTRL_AVAILABLE = is_service_available('version_control')
+CLOUD_SYNC_AVAILABLE = is_service_available('cloud_sync')
+PERFORMANCE_AVAILABLE = is_service_available('performance_profiler')
+TEST_SUITE_AVAILABLE = is_module_available('test_suite', package='core.services')
 
 # GUI模块可用性检查
 GRAB_TOOL_AVAILABLE = is_module_available('grab_tool', package='gui')
@@ -70,115 +75,88 @@ class PlayerSignalEmitter(QObject):
     script_ended = pyqtSignal()
 
 
-# 按需加载模块类
+# 按需加载模块类（使用服务注册表）
 def get_interpreter():
     """获取脚本解释器"""
-    if INTERPRETER_AVAILABLE:
-        module = load_module('script_interpreter', package='core')
-        return module.ScriptInterpreter
-    return None
+    return get_service('script_interpreter')
 
 
 def get_scheduler():
     """获取任务调度器"""
-    if SCHEDULER_AVAILABLE:
-        module = load_module('scheduler', package='core')
-        return module.TaskScheduler, module.ScheduledTask
+    scheduler = get_service('task_scheduler')
+    if scheduler:
+        from core.services.scheduler import ScheduledTask
+        return scheduler, ScheduledTask
     return None, None
 
 
 def get_window_manager():
     """获取窗口管理器"""
-    if WINDOW_MGR_AVAILABLE:
-        module = load_module('window_manager', package='core')
-        return module.WindowManager
-    return None
+    return get_service('window_manager')
 
 
 def get_backend_input():
     """获取后台输入"""
-    if BACKEND_INPUT_AVAILABLE:
-        module = load_module('backend_input', package='core')
-        return module.get_backend_input()
-    return None
+    return get_service('backend_input')
 
 
 def get_thread_manager():
     """获取线程管理器"""
-    if THREAD_MANAGER_AVAILABLE:
-        module = load_module('thread_manager', package='core')
-        return module.get_thread_manager(), module.get_shared_vars
+    manager = get_service('thread_manager')
+    if manager:
+        from core.services.thread_manager import get_shared_vars
+        return manager, get_shared_vars
     return None, None
 
 
 def get_packager():
     """获取打包器"""
-    if PACKAGER_AVAILABLE:
-        module = load_module('packager', package='core')
-        return module.ScriptPackager
-    return None
+    return get_service('packager')
 
 
 def get_ocr_engine():
     """获取OCR引擎"""
-    if OCR_ENGINE_AVAILABLE:
-        module = load_module('ocr_engine', package='core')
-        return module.OcrEngine
-    return None
+    return get_service('ocr_engine')
 
 
 def get_plugin_manager():
     """获取插件管理器"""
-    if PLUGIN_SYSTEM_AVAILABLE:
-        module = load_module('plugin_system', package='core')
-        return module.get_plugin_manager()
-    return None
+    return get_service('plugin_manager')
 
 
 def get_ai_detector():
     """获取AI检测器"""
-    if AI_DETECTOR_AVAILABLE:
-        module = load_module('ai_detector', package='core')
-        return module.AiDetector
-    return None
+    return get_service('ai_detector')
 
 
 def get_smart_recorder():
     """获取智能录制器"""
-    if SMART_RECORDER_AVAILABLE:
-        module = load_module('smart_recorder', package='core')
-        return module.SmartRecorder
-    return None
+    return get_service('smart_recorder')
 
 
 def get_version_control():
     """获取版本控制"""
-    if VERSION_CTRL_AVAILABLE:
-        module = load_module('version_control', package='core')
-        return module.ScriptVersionControl
-    return None
+    return get_service('version_control')
 
 
 def get_cloud_sync():
     """获取云同步"""
-    if CLOUD_SYNC_AVAILABLE:
-        module = load_module('cloud_sync', package='core')
-        return module.CloudSync
-    return None
+    return get_service('cloud_sync')
 
 
 def get_performance():
     """获取性能分析器"""
-    if PERFORMANCE_AVAILABLE:
-        module = load_module('performance', package='core')
-        return module.PerformanceProfiler, module.MemoryOptimizer
+    profiler = get_service('performance_profiler')
+    if profiler:
+        from core.services.performance import MemoryOptimizer
+        return profiler, MemoryOptimizer
     return None, None
 
 
 def get_test_suite():
     """获取测试套件"""
     if TEST_SUITE_AVAILABLE:
-        module = load_module('test_suite', package='core')
+        module = load_module('test_suite', package='core.services')
         return module.ScriptTestSuite
     return None
 

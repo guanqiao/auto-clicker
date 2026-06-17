@@ -242,9 +242,11 @@ class ModuleLoader(Singleton):
             ('config_manager', 'core.base'),
             ('logger', 'core.base'),
             ('debugger', 'core.base'),
+            ('di_container', 'core.base'),
+            ('application', 'core.base'),
         ]
 
-        # 服务层模块（可选）
+        # 服务层模块（可选）- 使用新路径 core.services
         service_modules = [
             ('automation', 'core.services'),
             ('hotkey', 'core.services'),

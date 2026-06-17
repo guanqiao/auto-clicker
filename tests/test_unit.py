@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch, MagicMock
 # ---------------------------------------------------------------------------
 # 模块级导入 - script_interpreter
 # ---------------------------------------------------------------------------
-from core.script_interpreter import (
+from core.services.script_interpreter import (
     Lexer, Parser, Executor, Environment,
     ASTNode, ASTNodeType, TokenType,
     LexerError, ParseError,
@@ -21,12 +21,12 @@ from core.script_interpreter import (
 # ---------------------------------------------------------------------------
 # 模块级导入 - 其他核心模块
 # ---------------------------------------------------------------------------
-from core.automation import Action, ScriptRecorder, ScriptPlayer
-from core.hotkey import GlobalHotkeyManager, get_hotkey_manager
-from core.thread_manager import ScriptThread, get_thread_manager, get_shared_vars
-from core.window_manager import WindowManager
-from core.image_finder import ImageFinder, get_image_finder
-from core.test_suite import (
+from core.services.automation import Action, ScriptRecorder, ScriptPlayer
+from core.services.hotkey import GlobalHotkeyManager, get_hotkey_manager
+from core.services.thread_manager import ScriptThread, get_thread_manager, get_shared_vars
+from core.services.window_manager import WindowManager
+from core.services.image_finder import ImageFinder, get_image_finder
+from core.services.test_suite import (
     TestCase, TestStatus, TestResult, TestReport, ScriptTestSuite
 )
 
