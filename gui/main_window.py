@@ -4,10 +4,14 @@
 """
 import sys
 import os
-import logging
 from typing import Optional
 
-logger = logging.getLogger(__name__)
+# 导入核心模块
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# 使用统一的日志系统
+from core.base.logger import get_logger
+logger = get_logger(__name__)
 
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
@@ -22,10 +26,41 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QTimer, QObject, pyqtSignal
 from PyQt6.QtGui import QAction, QKeySequence, QFont, QClipboard
 
-# 导入核心模块
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from core.automation import ScriptManager, Action, ActionType
-from core.hotkey import get_hotkey_manager
+# 使用模块加载器导入核心模块
+from core import (
+    load_module,
+    is_module_available,
+    get_hotkey_manager,
+    get_logger,
+)
+
+# 加载必需的核心模块
+automation_module = load_module('automation', package='core', required=True)
+ScriptManager = automation_module.ScriptManager
+Action = automation_module.Action
+ActionType = automation_module.ActionType
+
+# 加载可选模块并检查可用性
+INTERPRETER_AVAILABLE = is_module_available('script_interpreter', package='core')
+SCHEDULER_AVAILABLE = is_module_available('scheduler', package='core')
+WINDOW_MGR_AVAILABLE = is_module_available('window_manager', package='core')
+BACKEND_INPUT_AVAILABLE = is_module_available('backend_input', package='core')
+THREAD_MANAGER_AVAILABLE = is_module_available('thread_manager', package='core')
+PACKAGER_AVAILABLE = is_module_available('packager', package='core')
+OCR_ENGINE_AVAILABLE = is_module_available('ocr_engine', package='core')
+PLUGIN_SYSTEM_AVAILABLE = is_module_available('plugin_system', package='core')
+AI_DETECTOR_AVAILABLE = is_module_available('ai_detector', package='core')
+SMART_RECORDER_AVAILABLE = is_module_available('smart_recorder', package='core')
+VERSION_CTRL_AVAILABLE = is_module_available('version_control', package='core')
+CLOUD_SYNC_AVAILABLE = is_module_available('cloud_sync', package='core')
+PERFORMANCE_AVAILABLE = is_module_available('performance', package='core')
+TEST_SUITE_AVAILABLE = is_module_available('test_suite', package='core')
+
+# GUI模块可用性检查
+GRAB_TOOL_AVAILABLE = is_module_available('grab_tool', package='gui')
+LIBRARY_AVAILABLE = is_module_available('script_library', package='gui')
+TRAY_AVAILABLE = is_module_available('tray_icon', package='gui')
+CODE_EDITOR_AVAILABLE = is_module_available('code_editor', package='gui')
 
 
 class PlayerSignalEmitter(QObject):
@@ -34,148 +69,187 @@ class PlayerSignalEmitter(QObject):
     action_ended = pyqtSignal(int, Action)
     script_ended = pyqtSignal()
 
-# 导入新增模块（优雅降级）
-try:
-    from core.script_interpreter import ScriptInterpreter
-    INTERPRETER_AVAILABLE = True
-except ImportError:
-    INTERPRETER_AVAILABLE = False
 
-try:
-    from core.scheduler import TaskScheduler, ScheduledTask
-    SCHEDULER_AVAILABLE = True
-except ImportError:
-    SCHEDULER_AVAILABLE = False
+# 按需加载模块类
+def get_interpreter():
+    """获取脚本解释器"""
+    if INTERPRETER_AVAILABLE:
+        module = load_module('script_interpreter', package='core')
+        return module.ScriptInterpreter
+    return None
 
-try:
-    from core.window_manager import WindowManager
-    WINDOW_MGR_AVAILABLE = True
-except ImportError:
-    WINDOW_MGR_AVAILABLE = False
 
-try:
-    from gui.grab_tool import GrabToolDialog
-    GRAB_TOOL_AVAILABLE = True
-except ImportError:
-    GRAB_TOOL_AVAILABLE = False
+def get_scheduler():
+    """获取任务调度器"""
+    if SCHEDULER_AVAILABLE:
+        module = load_module('scheduler', package='core')
+        return module.TaskScheduler, module.ScheduledTask
+    return None, None
 
-try:
-    from gui.script_library import ScriptLibraryDialog
-    LIBRARY_AVAILABLE = True
-except ImportError:
-    LIBRARY_AVAILABLE = False
 
-try:
-    from gui.tray_icon import SystemTrayIcon, is_system_tray_supported
-    TRAY_AVAILABLE = True
-except ImportError:
-    TRAY_AVAILABLE = False
+def get_window_manager():
+    """获取窗口管理器"""
+    if WINDOW_MGR_AVAILABLE:
+        module = load_module('window_manager', package='core')
+        return module.WindowManager
+    return None
 
-# 导入 CodeEditor
-try:
-    from gui.code_editor import CodeEditor
-    CODE_EDITOR_AVAILABLE = True
-except ImportError:
-    CODE_EDITOR_AVAILABLE = False
 
-# 导入新模块（优雅降级）
-try:
-    from core.backend_input import get_backend_input
-    BACKEND_INPUT_AVAILABLE = True
-except ImportError:
-    BACKEND_INPUT_AVAILABLE = False
+def get_backend_input():
+    """获取后台输入"""
+    if BACKEND_INPUT_AVAILABLE:
+        module = load_module('backend_input', package='core')
+        return module.get_backend_input()
+    return None
 
-try:
-    from core.thread_manager import get_thread_manager, get_shared_vars
-    THREAD_MANAGER_AVAILABLE = True
-except ImportError:
-    THREAD_MANAGER_AVAILABLE = False
 
-try:
-    from core.packager import ScriptPackager
-    PACKAGER_AVAILABLE = True
-except ImportError:
-    PACKAGER_AVAILABLE = False
+def get_thread_manager():
+    """获取线程管理器"""
+    if THREAD_MANAGER_AVAILABLE:
+        module = load_module('thread_manager', package='core')
+        return module.get_thread_manager(), module.get_shared_vars
+    return None, None
 
-try:
-    from core.ocr_engine import OcrEngine
-    OCR_ENGINE_AVAILABLE = True
-except ImportError:
-    OCR_ENGINE_AVAILABLE = False
 
-try:
-    from core.plugin_system import get_plugin_manager
-    PLUGIN_SYSTEM_AVAILABLE = True
-except ImportError:
-    PLUGIN_SYSTEM_AVAILABLE = False
+def get_packager():
+    """获取打包器"""
+    if PACKAGER_AVAILABLE:
+        module = load_module('packager', package='core')
+        return module.ScriptPackager
+    return None
 
-try:
-    from core.ai_detector import AiDetector
-    AI_DETECTOR_AVAILABLE = True
-except ImportError:
-    AI_DETECTOR_AVAILABLE = False
 
-try:
-    from core.smart_recorder import SmartRecorder
-    SMART_RECORDER_AVAILABLE = True
-except ImportError:
-    SMART_RECORDER_AVAILABLE = False
+def get_ocr_engine():
+    """获取OCR引擎"""
+    if OCR_ENGINE_AVAILABLE:
+        module = load_module('ocr_engine', package='core')
+        return module.OcrEngine
+    return None
 
-try:
-    from core.version_control import ScriptVersionControl
-    VERSION_CTRL_AVAILABLE = True
-except ImportError:
-    VERSION_CTRL_AVAILABLE = False
 
-try:
-    from core.cloud_sync import CloudSync
-    CLOUD_SYNC_AVAILABLE = True
-except ImportError:
-    CLOUD_SYNC_AVAILABLE = False
+def get_plugin_manager():
+    """获取插件管理器"""
+    if PLUGIN_SYSTEM_AVAILABLE:
+        module = load_module('plugin_system', package='core')
+        return module.get_plugin_manager()
+    return None
 
-try:
-    from core.performance import PerformanceProfiler, MemoryOptimizer
-    PERFORMANCE_AVAILABLE = True
-except ImportError:
-    PERFORMANCE_AVAILABLE = False
 
-try:
-    from core.test_suite import ScriptTestSuite
-    TEST_SUITE_AVAILABLE = True
-except ImportError:
-    TEST_SUITE_AVAILABLE = False
+def get_ai_detector():
+    """获取AI检测器"""
+    if AI_DETECTOR_AVAILABLE:
+        module = load_module('ai_detector', package='core')
+        return module.AiDetector
+    return None
 
-# ===== 新增模块 =====
 
-try:
-    from core.backend_screen_reader import get_backend_screen_reader, BackendScreenReader
-    BACKEND_SCREEN_AVAILABLE = True
-except ImportError:
-    BACKEND_SCREEN_AVAILABLE = False
+def get_smart_recorder():
+    """获取智能录制器"""
+    if SMART_RECORDER_AVAILABLE:
+        module = load_module('smart_recorder', package='core')
+        return module.SmartRecorder
+    return None
 
-try:
-    from core.com_plugin_loader import get_com_plugin_manager, DaMoPlugin
-    COM_PLUGIN_AVAILABLE = True
-except ImportError:
-    COM_PLUGIN_AVAILABLE = False
 
-try:
-    from core.config_manager import get_config_manager, ConfigManager
-    CONFIG_MANAGER_AVAILABLE = True
-except ImportError:
-    CONFIG_MANAGER_AVAILABLE = False
+def get_version_control():
+    """获取版本控制"""
+    if VERSION_CTRL_AVAILABLE:
+        module = load_module('version_control', package='core')
+        return module.ScriptVersionControl
+    return None
 
-try:
-    from core.event_bus import get_event_bus, EventNames
-    EVENT_BUS_AVAILABLE = True
-except ImportError:
-    EVENT_BUS_AVAILABLE = False
 
-try:
-    from core.debugger import get_debugger, Debugger
-    DEBUGGER_AVAILABLE = True
-except ImportError:
-    DEBUGGER_AVAILABLE = False
+def get_cloud_sync():
+    """获取云同步"""
+    if CLOUD_SYNC_AVAILABLE:
+        module = load_module('cloud_sync', package='core')
+        return module.CloudSync
+    return None
+
+
+def get_performance():
+    """获取性能分析器"""
+    if PERFORMANCE_AVAILABLE:
+        module = load_module('performance', package='core')
+        return module.PerformanceProfiler, module.MemoryOptimizer
+    return None, None
+
+
+def get_test_suite():
+    """获取测试套件"""
+    if TEST_SUITE_AVAILABLE:
+        module = load_module('test_suite', package='core')
+        return module.ScriptTestSuite
+    return None
+
+
+# GUI模块加载函数
+def get_grab_tool():
+    """获取抓取工具"""
+    if GRAB_TOOL_AVAILABLE:
+        module = load_module('grab_tool', package='gui')
+        return module.GrabToolDialog
+    return None
+
+
+def get_script_library():
+    """获取脚本库"""
+    if LIBRARY_AVAILABLE:
+        module = load_module('script_library', package='gui')
+        return module.ScriptLibraryDialog
+    return None
+
+
+def get_tray_icon():
+    """获取系统托盘图标"""
+    if TRAY_AVAILABLE:
+        module = load_module('tray_icon', package='gui')
+        return module.SystemTrayIcon, module.is_system_tray_supported
+    return None, None
+
+
+def get_code_editor():
+    """获取代码编辑器"""
+    if CODE_EDITOR_AVAILABLE:
+        module = load_module('code_editor', package='gui')
+        return module.CodeEditor
+    return None
+
+# 基础层模块（从 core.base 导入，必需）
+from core.base import (
+    get_config_manager,
+    ConfigManager,
+    get_event_bus,
+    EventNames,
+    get_debugger,
+    Debugger,
+)
+
+# 基础层模块可用性（总是可用）
+CONFIG_MANAGER_AVAILABLE = True
+EVENT_BUS_AVAILABLE = True
+DEBUGGER_AVAILABLE = True
+
+# 其他新增模块可用性检查
+BACKEND_SCREEN_AVAILABLE = is_module_available('backend_screen_reader', package='core')
+COM_PLUGIN_AVAILABLE = is_module_available('com_plugin_loader', package='core')
+
+
+# 新增模块加载函数
+def get_backend_screen_reader():
+    """获取后台屏幕读取器"""
+    if BACKEND_SCREEN_AVAILABLE:
+        module = load_module('backend_screen_reader', package='core')
+        return module.get_backend_screen_reader(), module.BackendScreenReader
+    return None, None
+
+
+def get_com_plugin_manager():
+    """获取COM插件管理器"""
+    if COM_PLUGIN_AVAILABLE:
+        module = load_module('com_plugin_loader', package='core')
+        return module.get_com_plugin_manager(), module.DaMoPlugin
+    return None, None
 
 
 class ScriptTable(QTableWidget):

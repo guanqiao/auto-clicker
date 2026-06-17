@@ -302,15 +302,10 @@ class LoggerFactory:
             self._loggers.clear()
 
 
-_logger_factory: Optional[LoggerFactory] = None
+from core.utils.singleton import get_singleton_factory
 
-
-def get_logger_factory() -> LoggerFactory:
-    """获取日志工厂单例"""
-    global _logger_factory
-    if _logger_factory is None:
-        _logger_factory = LoggerFactory()
-    return _logger_factory
+# 使用单例工厂创建获取函数
+get_logger_factory = get_singleton_factory(LoggerFactory)
 
 
 def get_logger(name: str) -> Logger:

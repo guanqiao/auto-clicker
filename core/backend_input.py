@@ -503,13 +503,7 @@ class BackendInput:
             return False
 
 
-# 全局单例实例
-_backend_input_instance: Optional[BackendInput] = None
+from core.utils.singleton import get_singleton_factory
 
-
-def get_backend_input() -> BackendInput:
-    """获取 BackendInput 全局单例。"""
-    global _backend_input_instance
-    if _backend_input_instance is None:
-        _backend_input_instance = BackendInput()
-    return _backend_input_instance
+# 使用单例工厂创建获取函数
+get_backend_input = get_singleton_factory(BackendInput)

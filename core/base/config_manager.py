@@ -519,17 +519,21 @@ _default_config_items: Dict[str, ConfigItem] = {
 }
 
 
-_config_manager: Optional[ConfigManager] = None
+from core.utils.singleton import get_singleton_factory
 
+# 使用单例工厂创建获取函数
+get_config_manager_base = get_singleton_factory(ConfigManager)
 
+# 为单例函数添加初始化逻辑
 def get_config_manager() -> ConfigManager:
-    """获取配置管理器单例"""
-    global _config_manager
-    if _config_manager is None:
-        _config_manager = ConfigManager()
-        _config_manager.init_defaults(_default_config_items)
-        _config_manager.load_config()
-    return _config_manager
+    """获取配置管理器单例并初始化默认配置"""
+    manager = get_config_manager_base()
+    # 只在第一次获取时初始化
+    if not hasattr(manager, '_initialized'):
+        manager.init_defaults(_default_config_items)
+        manager.load_config()
+        manager._initialized = True
+    return manager
 
 
 if __name__ == "__main__":

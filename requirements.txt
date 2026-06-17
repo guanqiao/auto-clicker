@@ -5,3 +5,4 @@ Pillow>=9.0.0
 pywin32>=305
 keyboard>=0.13.5
 mouse>=0.7.1
+pytest>=8.0.0

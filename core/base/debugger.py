@@ -408,15 +408,10 @@ class Debugger:
         self._notify_event("all_breakpoints_cleared")
 
 
-_debugger: Optional[Debugger] = None
+from core.utils.singleton import get_singleton_factory
 
-
-def get_debugger() -> Debugger:
-    """获取调试器单例"""
-    global _debugger
-    if _debugger is None:
-        _debugger = Debugger()
-    return _debugger
+# 使用单例工厂创建获取函数
+get_debugger = get_singleton_factory(Debugger)
 
 
 class DebuggerDecorator:

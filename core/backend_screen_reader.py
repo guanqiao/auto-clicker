@@ -460,15 +460,10 @@ class BackendScreenReader:
             return (0, 0)
 
 
-_backend_reader: Optional[BackendScreenReader] = None
+from core.utils.singleton import get_singleton_factory
 
-
-def get_backend_screen_reader() -> BackendScreenReader:
-    """获取后台屏幕读取器单例"""
-    global _backend_reader
-    if _backend_reader is None:
-        _backend_reader = BackendScreenReader()
-    return _backend_reader
+# 使用单例工厂创建获取函数
+get_backend_screen_reader = get_singleton_factory(BackendScreenReader)
 
 
 if __name__ == "__main__":

@@ -314,16 +314,23 @@ class EventBus:
             self._async_queue.clear()
 
 
-_event_bus: Optional[EventBus] = None
+from core.utils.singleton import get_singleton_factory
+
+# 使用单例工厂创建获取函数
+get_event_bus = get_singleton_factory(EventBus)
+
+# 为单例函数添加启动逻辑
+_original_get_event_bus = get_event_bus
 
 
-def get_event_bus() -> EventBus:
-    """获取事件总线单例"""
-    global _event_bus
-    if _event_bus is None:
-        _event_bus = EventBus()
-        _event_bus.start()
-    return _event_bus
+def get_event_bus_with_start() -> EventBus:
+    """获取事件总线单例并自动启动"""
+    bus = _original_get_event_bus()
+    if not bus._running:
+        bus.start()
+    return bus
+
+get_event_bus = get_event_bus_with_start
 
 
 class EventNames:

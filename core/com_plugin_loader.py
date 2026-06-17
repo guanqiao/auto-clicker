@@ -472,15 +472,10 @@ class ComPluginManager:
             ]
 
 
-_com_plugin_manager: Optional[ComPluginManager] = None
+from core.utils.singleton import get_singleton_factory
 
-
-def get_com_plugin_manager() -> ComPluginManager:
-    """获取COM插件管理器单例"""
-    global _com_plugin_manager
-    if _com_plugin_manager is None:
-        _com_plugin_manager = ComPluginManager()
-    return _com_plugin_manager
+# 使用单例工厂创建获取函数
+get_com_plugin_manager = get_singleton_factory(ComPluginManager)
 
 
 if __name__ == "__main__":

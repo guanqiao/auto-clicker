@@ -83,21 +83,13 @@ class PluginBase(abc.ABC):
 # ---------------------------------------------------------------------------
 # PluginManager（单例）
 # ---------------------------------------------------------------------------
-class PluginManager:
+from core.utils.singleton import Singleton
+
+class PluginManager(Singleton):
     """
     插件管理器（单例）。
     统一管理所有插件的注册、注销、调用和动态加载。
     """
-
-    _instance: Optional["PluginManager"] = None
-    _instance_lock = threading.Lock()
-
-    def __new__(cls) -> "PluginManager":
-        if cls._instance is None:
-            with cls._instance_lock:
-                if cls._instance is None:
-                    cls._instance = super().__new__(cls)
-        return cls._instance
 
     def __init__(self):
         if hasattr(self, "_initialized") and self._initialized:

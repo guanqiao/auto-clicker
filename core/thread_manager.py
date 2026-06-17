@@ -277,27 +277,8 @@ class SharedVariable:
 
 # ------------------------------------------------------------------
 # 全局实例获取函数
-# ------------------------------------------------------------------
-_thread_manager_instance: Optional[ThreadManager] = None
-_shared_vars_instance: Optional[SharedVariable] = None
-_init_lock = threading.Lock()
+from core.utils.singleton import get_singleton_factory
 
-
-def get_thread_manager() -> ThreadManager:
-    """获取 ThreadManager 全局单例。"""
-    global _thread_manager_instance
-    if _thread_manager_instance is None:
-        with _init_lock:
-            if _thread_manager_instance is None:
-                _thread_manager_instance = ThreadManager()
-    return _thread_manager_instance
-
-
-def get_shared_vars() -> SharedVariable:
-    """获取 SharedVariable 全局单例。"""
-    global _shared_vars_instance
-    if _shared_vars_instance is None:
-        with _init_lock:
-            if _shared_vars_instance is None:
-                _shared_vars_instance = SharedVariable()
-    return _shared_vars_instance
+# 使用单例工厂创建获取函数
+get_thread_manager = get_singleton_factory(ThreadManager)
+get_shared_vars = get_singleton_factory(SharedVariable)

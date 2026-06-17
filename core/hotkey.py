@@ -111,13 +111,7 @@ class GlobalHotkeyManager:
         return self._is_listening
 
 
-# 单例实例
-_hotkey_manager: Optional[GlobalHotkeyManager] = None
+from core.utils.singleton import get_singleton_factory
 
-
-def get_hotkey_manager() -> GlobalHotkeyManager:
-    """获取全局热键管理器实例"""
-    global _hotkey_manager
-    if _hotkey_manager is None:
-        _hotkey_manager = GlobalHotkeyManager()
-    return _hotkey_manager
+# 使用单例工厂创建获取函数
+get_hotkey_manager = get_singleton_factory(GlobalHotkeyManager)
